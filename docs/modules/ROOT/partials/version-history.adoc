@@ -3,6 +3,12 @@
 
 _This section is non-normative._
 
+*Proposed after v0.22:* a participant can be identified by their own proof, with `signerIdentity`, instead of by an identity assertion.
+Section 4: for identity consent, the participant is identified either by their own CAWG identity assertion or by `signerIdentity`, in which case the credential issuer's identity assertion covers the consent assertion.
+Section 4.1: each person who consents has a consent credential of their own; `signerIdentity` holds an X.509 certificate chain or an identity credential for the key that made the proof, and the checks for it are given.
+Section 4.3: with `signerIdentity`, `credentialSubject.id` may be an opaque `https` URL.
+Appendix A: the schema allows `signerIdentity`.
+
 *v0.22 (December 2026):* consent is carried as W3C Verifiable Credentials rather than consent references.
 Section 3: a consent declaration is fixed once made and carried in the asset as a consent credential; only its withdrawal status is live; the role note names the credential as the declaration, and an endorsement by the participant or authorized representative as their authorization.
 Section 4: the consent assertion SHOULD be listed in the claim's `gathered_assertions`, or MAY be listed in `created_assertions` when the claim signer is the declaring party, replacing “signer-attested” and “carried as a CAWG metadata assertion”; it is recommended as a referenced assertion of a CAWG identity assertion, and for identity consent SHALL be referenced by the identity assertion of the participant or authorized representative when that party holds a credential and is identified in the manifest; the consent picture for an asset is read from the active manifest and its `parentOf` ingredients, and consent in a `componentOf` or `inputTo` ingredient applies to that ingredient.

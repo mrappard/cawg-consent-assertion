@@ -10,7 +10,41 @@ A rights holder MAY be a natural person or an organization, identified as a name
 A consent credential SHALL carry a proof by its issuer.
 Where its `credentialSubject` has an `id`, its proofs SHALL also include one by that subject or by the subject's authorized representative.
 Where the issuer and the subject are the same party, one proof suffices.
+Where more than one person consents, each SHALL have a consent credential of their own, so that one person declining or withdrawing does not affect the consent of another.
 
 Where an authorized representative declares, the consent credential SHALL carry, in its `evidence` property, a delegation credential (xref:consent_delegation[xrefstyle=full]) that establishes the representative's authority, and its proofs SHALL include one by the representative in place of the participant.
 The same applies to a rights holder that authorizes a representative to declare asset consent.
 A representative SHALL NOT delegate further: a delegation credential SHALL NOT itself carry a delegation credential in its `evidence`.
+
+[#consent_signer_identity]
+==== Signer identity
+
+A proof by a participant, a rights holder or an authorized representative MAY contain *signerIdentity*, which identifies the party that made it.
+It is one of the proof options, so the proof covers it and it cannot be replaced afterwards.
+It is a map whose `type` is one of:
+
+--
+`x509`:: `x5c` is an X.509 certificate chain for the key that made the proof: an array of DER certificates in base64, leaf first.
+The certificate SHALL meet the requirements for the signer of a CAWG identity assertion whose `sig_type` is `cawg.x509.cose`.
+`credential`:: `credential` is an identity credential: a W3C Verifiable Credential whose `credentialSubject.id` is the DID of the key that made the proof, and which discloses the holder's name.
+It SHOULD disclose nothing else about the holder, since it is public for as long as the asset is.
+--
+
+Where a consumer relies on `signerIdentity`, it SHALL check that:
+
+. the proof is valid, and is the only proof in the consent credential other than the issuer's;
+. the certificate chain leads to a trust anchor the consumer accepts for CAWG identity assertions, or the identity credential's proof is valid and its issuer is one the consumer trusts to identify people;
+. the certificate, or the identity credential's `credentialSubject.id`, is for the key that made the proof;
+. the certificate or identity credential was valid at the proof's `created` time, and that time is not before the consent credential's `validFrom` nor in the future;
+. where `credentialSubject.id` is a DID or a `mailto:` URI, it identifies the same party; and
+. an identity assertion signed by the consent credential's issuer lists the consent assertion among its referenced assertions.
+
+A consumer SHALL report the party as identified by the certificate authority or the credential issuer, not by the claim signer.
+A consumer that does not check whether the certificate or identity credential was revoked SHOULD report that.
+
+NOTE: `created` is the signer's own statement.
+A trusted time-stamp on the C2PA claim or on the issuer's identity assertion shows only that the proof existed by then.
+
+NOTE: A certificate can contain an email address, and an identity credential names a key and may carry a status list index that are the same wherever it is used.
+Either can link the assets a person consented to.
+A participant should be told what will be published before signing.
