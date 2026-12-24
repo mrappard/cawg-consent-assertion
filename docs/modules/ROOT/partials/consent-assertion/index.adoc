@@ -6,7 +6,13 @@ It SHOULD be listed in the claim's `gathered_assertions`, since the consent is d
 A claim signer that is itself the declaring party MAY list it in `created_assertions`, and in doing so takes responsibility for the consent credentials it carries.
 
 A consent assertion SHOULD be listed among the referenced assertions of a https://cawg.io/identity/[CAWG identity assertion], so that a named actor attests that the consent assertion is part of the asset's provenance.
-For identity consent, where the participant or the participant's authorized representative holds a credential and is identified in the manifest, the consent assertion SHALL be listed among the referenced assertions of that party's CAWG identity assertion.
+For identity consent, where the participant or the participant's authorized representative holds a credential and is identified in the manifest, that party SHALL be identified in one of two ways:
+
+* the consent assertion is listed among the referenced assertions of that party's CAWG identity assertion; or
+* that party's proof in the consent credential carries `signerIdentity` (xref:consent_signer_identity[xrefstyle=full]), and the consent assertion is listed among the referenced assertions of the credential issuer's CAWG identity assertion.
+
+NOTE: The second way lets several participants consent to one asset without each being present when the manifest is signed.
+The party that requested the consents signs for the asset as a whole, and each participant signs only their own consent credential.
 
 Within a single manifest there SHALL be at most one `cawg.consent` assertion, written at the defined label.
 All consent credentials in a manifest SHALL be carried within that single assertion, in the `credentials` array defined in xref:consent_reference_fields[xrefstyle=full], so that they appear at one defined location within the manifest.

@@ -7,11 +7,13 @@ The binding a consent credential carries depends on its domain:
 * For `asset` consent, `credentialSubject.id` identifies the rights holder, the credential binds to the asset carrying the manifest, and `credentialSubject` MAY contain *assetCreator*, identifying the asset-creator named actor.
 No person-shaped binding is required for asset consent.
 
-`credentialSubject.id` and `assetCreator` are identifiers of a named actor, such as a DID, attested by the credential in an identity assertion that lists the consent assertion among its referenced assertions.
+`credentialSubject.id` and `assetCreator` are identifiers of a named actor, such as a DID, attested by the credential in an identity assertion that lists the consent assertion among its referenced assertions, or by `signerIdentity` in that actor's proof (xref:consent_signer_identity[xrefstyle=full]).
+Where the actor's proof carries `signerIdentity`, `credentialSubject.id` MAY instead be an opaque `https` URL assigned by the credential's issuer or a registry.
+It SHALL NOT contain personal data, such as an email address.
 Such an identifier SHOULD NOT link the named actor's assets to one another; a pairwise identifier is one way to achieve that.
 
-Consistent with existing CAWG practice, a consent credential is associated with a named actor through that actor's `cawg.identity` assertion.
-A consent credential does not reference an identity assertion by hash; the participant is bound by the identity assertion that lists the consent assertion among its referenced assertions.
+A consent credential is associated with a named actor through that actor's `cawg.identity` assertion, consistent with existing CAWG practice, or through `signerIdentity` in that actor's proof.
+A consent credential does not reference an identity assertion by hash; the participant is bound by the identity assertion that lists the consent assertion among its referenced assertions, or by their own proof where it carries `signerIdentity`.
 
 A consent credential is bound to its asset by its placement in the asset's C2PA Manifest, which the C2PA hard binding ties to the asset's content.
 A consent credential SHOULD also contain *credentialSubject.assetBinding*, so that a credential encountered apart from its manifest can be matched to its asset.
